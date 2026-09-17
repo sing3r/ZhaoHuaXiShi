@@ -24,7 +24,7 @@ tools:
 
 # Account Takeover — 账户接管攻击全矩阵
 
-> 关联文档：[OAuth to Account Takeover](./OAuth%20to%20Account%20Takeover.md) · [2FA/OTP Bypass](../2FA-OTP%20Bypass/README.md) · [Reset Password Bypass](../Reset%20Password%20Bypass/README.md) · [XSS](../../Reflected%20Values/XSS/README.md) · [CSRF](../../Reflected%20Values/CSRF/README.md) · [CORS Bypass](../../Reflected%20Values/CORS/README.md)
+> 关联文档：[OAuth to Account Takeover](./OAuth%20to%20Account%20Takeover.md) · **[Pre-Account Takeover 预劫持专题](./Pre-Account%20Takeover/README.md)** · [USENIX 2022 实证研究](./Pre-Account%20Takeover/账号预劫持实证研究%20USENIX%20Security%202022.md) · [HackerOne 实战案例集](./Pre-Account%20Takeover/HackerOne%20实战案例集.md) · [2FA/OTP Bypass](../2FA-OTP%20Bypass/README.md) · [Reset Password Bypass](../Reset%20Password%20Bypass/README.md) · [XSS](../../Reflected%20Values/XSS/README.md) · [CSRF](../../Reflected%20Values/CSRF/README.md) · [CORS Bypass](../../Reflected%20Values/CORS/README.md)
 
 ---
 
@@ -51,7 +51,7 @@ ATO 的本质是**认证状态机的逻辑缺陷**——服务端在身份验证
 
 | 攻击向量 | 所需条件 | 技术难度 | 影响范围 |
 |---------|---------|---------|---------|
-| Pre-ATO（预注册） | 目标未注册 + OAuth 登录 | 低 | 单个账户 |
+| [Pre-ATO（预注册）](./Pre-Account%20Takeover/README.md) | 目标未注册 + OAuth 登录 | 低 | 单个账户 |
 | Unicode 规范化 | 邮箱系统支持 Unicode | 中 | 可批量 |
 | 重置令牌重用 | 令牌无一次性限制 | 低 | 可枚举 |
 | QR/跨设备劫持 | 支持 QR 登录 | 中 | 单个会话 |
@@ -90,6 +90,24 @@ Pre-ATO 的核心概念是**时间窗口竞争**：攻击者在受害者之前�
 3. 攻击者通过 OAuth 登录受害者平台 → 直接以受害者身份登录
 ```
 
+> ️ **命名提醒**：本节（父文档）的「场景 B」指 *OAuth 提供商不验证邮箱*；而 [预劫持专题](./Pre-Account%20Takeover/README.md) 中的「场景 B」指 *纯经典预注册——受害者自行走找回密码完成认领*（对应论文手法 ① Classic）。两处编号不同，请以各自文档内的定义为准。
+
+### 场景 C：纯经典预注册（受害者自行认领）
+
+对应 [预劫持专题 · 场景 B](./Pre-Account%20Takeover/README.md#23-场景-b纯经典预注册受害者自行认领)：
+
+```
+1. 攻击者用 victim@example.com 传统注册，设密码 P_att，不完成邮箱验证
+2. 账号长期以「未验证」状态挂在库里（静默期：数周到数年）
+3. 受害者来注册 → 平台提示「该邮箱已被注册」
+4. 受害者走「忘记密码」→ 重置邮件落在【受害者自己的】邮箱，攻击者拿不到
+5. 受害者设置新密码、登入成功 —— 这就是「认领」，账号升级为「已验证」
+6. 但平台【只换了密码，没有清场】
+7. 攻击者用预植的残留因素回归 → ATO
+```
+
+> ️ 纯 Classic **单靠「预注册 + 设个密码」构不成接管**——受害者第 5 步重置密码后，攻击者的 `P_att` 即告作废，他什么都不剩。必须搭配残留因素之一才完整：预绑 OAuth、恢复邮箱/手机号（木马身份）、未过期会话、半完成的邮箱变更。详见 [专题文档](./Pre-Account%20Takeover/README.md#23-场景-b纯经典预注册受害者自行认领)。
+
 ## 2.3 检测方法
 
 ```bash
@@ -104,6 +122,27 @@ curl -X POST https://target.com/login \
   -d "email=victim@example.com&password=attacker_pass"
 # 如果成功 → Pre-ATO 确认
 ```
+
+### 残留因素补充验证（场景 B 必测）
+
+认领（密码重置 / 邮箱验证）完成之后，逐条回测攻击者预植的因素是否被清理——这是判断「可不可打」与「修没修好」的分水岭：
+
+- [ ] 原密码还能登吗？（预期不能；若还能 ⇒ 更严重）
+- [ ] 预绑的 OAuth / 第三方登录还能登吗？
+- [ ] 恢复邮箱 / 手机号**还在不在**？能用它再走一次找回吗？
+- [ ] 旧会话 / 刷新令牌还有效吗？
+- [ ] 是否有「进行中的邮箱变更」能被收尾？
+- [ ] 认领过程中平台有没有发过「新增登录方式 / 账号被关联」的通知？
+
+> 完整版测试流程（含场景 A 双浏览器复现）见 [预劫持专题 · 0x04 检测与测试](./Pre-Account%20Takeover/README.md#0x04-检测与测试)。
+
+## 2.4 延伸阅读
+
+| 文档 | 内容 |
+|------|------|
+| [**Pre-Account Takeover（专题总览）**](./Pre-Account%20Takeover/README.md) | 三要素模型、场景 A/B 时序图、五类手法、检测清单、防御策略 |
+| [账号预劫持实证研究（USENIX Security 2022）](./Pre-Account%20Takeover/账号预劫持实证研究%20USENIX%20Security%202022.md) | 论文元数据与 BibTeX、摘要原文与直译、75 个服务的实证结果、常见引用错误澄清 |
+| [HackerOne 实战案例集](./Pre-Account%20Takeover/HackerOne%20实战案例集.md) | 24 条已披露报告按场景 A / B / 使能器归类，含报告号、赏金、英文原标题与摘要译文、检索配方 |
 
 ---
 
@@ -595,7 +634,7 @@ document.cookie = "session=ATTACKER_KNOWN_SESSION; domain=.target.com; path=/";
 
 ## 9.3 ATO 安全测试清单
 
-- [ ] 是否可以使用受害者邮箱预注册账户？
+- [ ] 是否可以使用受害者邮箱预注册账户？（详见 [预劫持专题](./Pre-Account%20Takeover/README.md)）
 - [ ] 邮箱变更是否需要二次验证？
 - [ ] Unicode confusable 字符是否可以创建伪装账户？
 - [ ] 重置令牌是否可以重用或长期有效？
@@ -613,6 +652,9 @@ document.cookie = "session=ATTACKER_KNOWN_SESSION; domain=.target.com; path=/";
 
 ## 参考资料
 
+- [USENIX Security 2022 — Pre-hijacked accounts: An Empirical Study of Security Failures in User Account Creation on the Web](https://www.usenix.org/conference/usenixsecurity22/presentation/sudhodanan)（本仓库整理见 [论文整理](./Pre-Account%20Takeover/账号预劫持实证研究%20USENIX%20Security%202022.md)）
+- [Ghasemisharif et al., USENIX SEC 2018 — Preemptive Account Hijacking（前序工作）](https://www.usenix.org/conference/usenixsecurity18/presentation/ghasemisharif)
+- [reddelexc/hackerone-reports — 已披露报告索引](https://github.com/reddelexc/hackerone-reports)（案例数据来源，见 [实战案例集](./Pre-Account%20Takeover/HackerOne%20实战案例集.md)）
 - [HackTricks — Account Takeover](https://book.hacktricks.wiki/en/pentesting-web/account-takeover.html)
 - [One Click Account Takeover](https://dynnyd20.medium.com/one-click-account-take-over-e500929656ea)
 - [Unicode Normalization Attack Talk (YouTube)](https://www.youtube.com/watch?v=CiIyaZ3x49c)
