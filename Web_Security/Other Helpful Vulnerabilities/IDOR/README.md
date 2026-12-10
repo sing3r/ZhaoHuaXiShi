@@ -21,7 +21,7 @@ tools:
 
 # IDOR — 非安全直接对象引用攻击全指南
 
-> 关联文档：[Broken Access Control](../) · [Mass Assignment](../../User%20input/Structured%20objects/Mass%20Assignment/README.md) · [JWT Attacks](../../External%20Identity%20Management/JWT%20Attacks/README.md) · [API Security Testing](../../APIs%20Buckets%20Integrations/README.md)
+> 关联文档：[Broken Access Control](../) · [Mass Assignment](../../User%20input/Structured%20objects/Mass%20Assignment/README.md) · [JWT Attacks](../../External%20Identity%20Management/JWT%20Attacks/README.md) · [API Security Testing](../../APIs,%20Buckets%20%26%20Integrations/Web%20API%20Pentesting/README.md)
 
 ---
 
