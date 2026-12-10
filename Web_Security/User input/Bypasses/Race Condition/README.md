@@ -24,7 +24,7 @@ tools:
 
 # Race Condition — 竞态条件攻击全矩阵
 
-> 关联文档：[Timing Attacks](../../../Other Helpful Vulnerabilities/Timing Attacks/) · [OAuth Attack](../../../External Identity Management/OAuth/) · [2FA Bypass](../../2FA-OTP Bypass/) · [WebSocket Attacks](../../Forms-WebSockets-PostMsgs/WebSocket Attacks/) · [Registration Vulnerabilities](../../Registration/)
+> 关联文档：[Timing Attacks](../../../Supply%20Chain%20%26%20Identifier%20Abuse/Timing%20Attacks/) · [OAuth Attack](../../../External Identity Management/OAuth/) · [2FA Bypass](../../2FA-OTP Bypass/) · [WebSocket Attacks](../../Forms-WebSockets-PostMsgs/WebSocket Attacks/) · [Registration Vulnerabilities](../../Registration/)
 
 ---
 
