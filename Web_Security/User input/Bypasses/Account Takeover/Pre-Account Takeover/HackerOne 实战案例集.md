@@ -23,7 +23,8 @@ tools:
 
 > **数据来源与核实程度**
 > - **报告号 / 平台 / 标题 / 赏金**：取自开源已披露报告索引 `reddelexc/hackerone-reports` 的 `data.csv`（截至整理时共 14,972 条），为**已核实数据**；
-> - **英文摘要与译文**：取自各报告页 `og:description` 元数据（HackerOne 报告页为客户端渲染，正文需登录/JS 才能完整读取，此处仅取到元数据字段，**部分被截断**，截断处标 `…`）；
+> - **正文 / 摘要与译文**：分两档。**精读条目**（2.1、2.2、2.4）取到了 `https://hackerone.com/reports/{id}.json` 的 `vulnerability_information` 字段，为**完整正文**；**其余条目**取自报告页 `og:description` 元数据（HackerOne 报告页为客户端渲染，正文需登录/JS 才能完整读取，此处仅取到元数据字段，**部分被截断**，截断处标 `…`）；
+> - **2.4 另附平台源码核实**：该条结论已逐项对照 GitLab 公开仓库（`gitlab-org/gitlab`）的 commit 与当前源码，出处见正文与参考资料；
 > - 凡未取到摘要的报告，仅列标题与译名，**不臆造攻击细节**。
 
 ---
@@ -436,21 +437,265 @@ Shopify（Peter Yaworski）的总结（译）：
 
 **要点**：标题点明了**影响扩散链**——一个站点的未验证邮箱注册缺陷，会顺着 SSO 传导到下游其他平台（Slack 等）。
 
-## 2.4 GitLab #922456 — $3,000 — OAuth 授权绕过邮箱验证
+## 2.4 GitLab #922456 — $3,000 — OAuth 授权绕过邮箱验证 ⭐ 唯一拿到官方修复 commit 的一条
 
 | 项 | 内容 |
 |----|------|
-| 平台 | GitLab |
+| 平台 | **GitLab**（`gitlab.com`）——报告里它是**身份提供方（IdP）**，真正丢账号的是下游站点 |
 | 赏金 | **$3,000** |
+| 研究者 | [cache-money](https://hackerone.com/cache-money)（Tanner）——**即 2.2 Shopify #300305 的同一位研究者** |
+| 提交 / 披露 | 2020-07-13 / 2020-10-01 |
 | 链接 | <https://hackerone.com/reports/922456> |
 | 原标题 | Ability to bypass email verification for OAuth grants results in accounts takeovers on 3rd parties |
 | 译名 | **可绕过 OAuth 授权的邮箱验证，导致第三方账户被接管** |
+| 平台严重性 | **High**（该评级由报告者给出，见 `severity.author_type: User`） |
+| 缺陷分类 | **Authentication Bypass Using an Alternate Path or Channel**（CWE-288） |
+| 影响面 | 所有以 GitLab 作为登录方式、且**按邮箱归并账号**的第三方站点（报告以 `laravelshift.com` 为 PoC） |
+| 正文获取方式 | `https://hackerone.com/reports/922456.json` 的 `vulnerability_information` 字段（**本次取到全文，非截断摘要**） |
+| 官方修复 | commit [`ea0de5fb`](https://gitlab.com/gitlab-org/gitlab/-/commit/ea0de5fb04d6e8f94833e247de4973fcc2c0dd20) *Verify confirmed email for OAuth Authorize POST endpoint*（2020-07-14 编写 / 07-21 合并） |
 
-**报告摘要译文**：
+> ⭐ 这是本批案例里**唯一一条同时拿到完整正文与官方修复 commit** 的报告——所以下文的机理**不需要推断**，每一处都能在 GitLab 的公开仓库里逐行核对。就"可核实程度"而言，它比 2.1、2.2 都更硬。
+>
+> ⭐ 更值得注意的是：它的缺陷形态与 [2.1 Shopify #1018489](#211-漏洞点界面拦了服务端没拦) **逐字同构**——**界面拦了、服务端没拦**。两条报告相隔 9 个月、分属两个平台、由不同研究者独立发现，却踩在同一个写法错误上（见 2.4.8）。
 
-> 存在一项限制，要求在进入 OAuth 流程之前邮箱必须已验证，但**该限制可被绕过**。绕过之后，**目标站点会认定你的邮箱已验证，最终用一个未验证的邮箱把你登录进去**。这种行为频繁导致……
+### 2.4.1 视角切换：被攻破的不是目标站，是它信任的 IdP
 
-**对应手法**：论文手法⑤ Non-Verifying Identity Provider 与手法① 的交叉形态——**目标站把"未验证"误判为"已验证"**。
+2.1 与 2.2 攻的都是**平台自己的**注册 / 验证流程。这一条不一样：**GitLab 是身份提供方，真正丢账号的是下游站点。**
+
+```mermaid
+graph LR
+    U["用户"] -->|"用 GitLab 登录"| RP["第三方站点（RP）<br/>laravelshift.com"]
+    RP -->|"重定向到授权页"| GL["GitLab（IdP）"]
+    GL -->|"返回 code<br/>换取用户信息（含 email）"| RP
+    RP -->|"按 email 归并 / 建号"| AC["该站账号"]
+```
+
+报告原文点破了这个模型：
+
+> This behavior can frequently lead to account takeovers in 3rd parties since they often use the email as an identifier, and **fold all OAuth/manually created accounts into one**.
+>
+> 译：这种行为**频繁导致第三方账户被接管**，因为它们常常**把邮箱当作身份标识**，并**把所有 OAuth 创建的账号与手工创建的账号归并成同一个**。
+
+**"按邮箱归并"——这正是本仓库 [场景 A](./README.md#22-场景-a预注册--联邦登录静默合并) 依赖的那套合并逻辑。** 2.4 补充了一个 2.1/2.2 没覆盖的维度：这套逻辑的危险不止于"攻击者抢注后等受害者来认领"；只要**上游有任何一个 IdP 能被诱导着断言一个它并不拥有的邮箱**，同一个账号就会被人从侧面推开。
+
+### 2.4.2 三个角色
+
+| 角色 | 是谁 | 在本报告里的位置 |
+|---|---|---|
+| **IdP（身份提供方）** | GitLab | **被攻破的一方**。攻击者在这里让"未验证邮箱"冒充"已验证邮箱" |
+| **RP（依赖方 / 目标站）** | LaravelShift | **真正丢账号的一方**。它信任了 GitLab 的断言 |
+| **受害者** | LaravelShift 上的既有用户 | 账号本来是用 **GitHub / Bitbucket** 登录建的，与 GitLab 毫无关系 |
+
+**这条链最阴的地方在于：受害者甚至不需要有 GitLab 账号。** 攻击者只要知道他的邮箱，就能在 GitLab 上"替他"建一个——而受害者不会收到任何通知，因为他从来不用 GitLab，自然也无从对账。
+
+### 2.4.3 漏洞点：`only: [:new]`
+
+GitLab 的授权端点由 Doorkeeper 实现，**同一个 URL 按 HTTP 方法分成两个动作**：
+
+| 请求 | 动作 | 干什么 |
+|---|---|---|
+| `GET /oauth/authorize` | `:new` | 渲染"是否授权"的**同意页** |
+| `POST /oauth/authorize` | `:create` | 用户点"授权"后**真正签发 code** |
+
+GitLab 早在 2020-05-22 就加了一道邮箱校验，但写法是：
+
+```ruby
+before_action :verify_confirmed_email!, only: [:new]
+```
+
+**`only: [:new]` —— 只拦了渲染同意页的那一步。**
+
+```mermaid
+graph LR
+    R["/oauth/authorize"] --> M{"HTTP 方法"}
+    M -->|GET| N[":new 渲染同意页"]
+    M -->|POST| C[":create 真正签发 code"]
+    N --> GN["✅ verify_confirmed_email!<br/>未验证 → 报错中止"]
+    C --> GC["❌ 无任何校验<br/>未验证照发 code"]
+    GC --> T["第三方拿到 code<br/>并信任随之而来的 email"]
+```
+
+研究者原话：
+
+> It's possible to play the `/oauth/authorize` request directly to bypass the `Verify the email address in your account profile before you sign in.` prompt.
+>
+> 译：**可以绕过那句提示，直接打 `/oauth/authorize` 这个请求。**
+
+> 📌 那句提示语的出处已核实：它是 Doorkeeper 的 i18n 文案，键名 `doorkeeper.errors.messages.unconfirmed_email`，原文为 `Verify the email address in your account profile before you sign in.`，**至今仍留在 GitLab 仓库的 `config/locales/doorkeeper.en.yml` 里**。也就是说，研究者看到的这句报错、和修复后挡住 POST 的这句报错，是同一句话。
+
+### 2.4.4 复现步骤（原文逐条 + 解释）
+
+| # | 原文步骤 | 解释 |
+|---|---------|------|
+| 1 | 用一个随机邮箱注册 GitHub 或 Bitbucket 账号，再用它登录 `https://laravelshift.com/`（原文括注：**我们在种一个受害者账号**） | 造受害者。LaravelShift 支持多家 IdP 登录，用 GitHub 建号即可——**关键是这个账号与 GitLab 无关**，正好还原真实受害者的处境 |
+| 2 | 换一个浏览器，用**同一个邮箱**注册一个新的 GitLab 账号，**但绝不去确认它** | 抢注。此时 GitLab 账号处于"未验证"状态，且邮箱归攻击者这个账号占用 |
+| 3 | 在该浏览器里访问 LaravelShift，点 **"Sign in with GitLab"** → 你会落在一个页面上，被告知**邮箱未验证就不能完成这次 OAuth 授权** | 界面确实拦住了——**这一步是给人看的**。同时记下 URL 里的 `state` 参数 |
+| 3.5 | 在 Burp 里改写成下面这个直接打 GitLab 的请求（替换成自己的 Cookie、CSRF token 与 `state`） | **本报告的核心一步**：把浏览器走的那条 GET 同意页路径，换成**直接 POST**。见下方原始请求 |
+| 4 | 该请求**成功返回 302**，重定向到 LaravelShift 并**带上 `code`** | 绕过生效——`:create` 分支上根本没有人检查邮箱 |
+| 5 | 访问那个 302 的目标 URL → **你被登进了第 1 步那个"受害者"账号** | 原文点明原因：*"This works since the GitLab email is assumed to be trusted and validated."*（**因为 GitLab 返回的邮箱被默认为可信且已验证**） |
+
+**报告里的原始请求**（逐参数解释见下）：
+
+```http
+POST /oauth/authorize HTTP/1.1
+Host: gitlab.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 354
+DNT: 1
+Connection: close
+Cookie: [COOKIES]
+
+utf8=%E2%9C%93&authenticity_token=[CSRF TOKEN]&client_id=6dd35c52b02a99eca3454505c4b1f1fa761ad1125bcdccdbc1c290877ef25093&redirect_uri=https%3A%2F%2Flaravelshift.com%2Fauth%2Fgitlab%2Fcallback&state=[STATE VALUE FROM URL]&response_type=code&scope=&nonce=
+```
+
+| 参数 | 作用 | 攻击者从哪来 |
+|---|---|---|
+| `authenticity_token` | Rails 的 CSRF 令牌 | **自己**那个未验证 GitLab 会话里就有——攻击者是以"自己"的身份在操作，不是 CSRF |
+| `client_id` | 标识要授权给哪个第三方应用 | 公开值，就是 LaravelShift 在 GitLab 注册的应用 ID |
+| `redirect_uri` | 授权码回哪里 | 必须与该应用注册值一致（Doorkeeper 会校验） |
+| `state` | 防 CSRF 的会话绑定值，**由 LaravelShift 生成** | 第 3 步点击"Sign in with GitLab"后从 URL 里抄 |
+| `response_type=code` | 走授权码模式 | 固定 |
+
+> ⚠️ **容易看漏的一点**：`state` 来自**攻击者自己**在 LaravelShift 上的会话。整条链里，攻击者从头到尾都是"以自己的身份、在自己发起的会话里"操作——他没有伪造任何东西，只是**换了一条服务端没有设防的路径**去完成它。这就是 CWE-288（Alternate Path or Channel）的本义。而 LaravelShift 校验 `state` 通过，随后把**这个会话**登进了受害者的账号。
+
+### 2.4.5 完整攻击链与时序
+
+```mermaid
+sequenceDiagram
+    participant V as 受害者
+    participant A as 攻击者
+    participant GL as GitLab（IdP）
+    participant RP as LaravelShift（目标站）
+
+    Note over V,RP: 前置：受害者早已用 GitHub / Bitbucket 在该站建过账号<br/>该账号的标识就是 victim@x.com
+
+    V->>RP: 用 GitHub 登录
+    RP-->>V: 归属受害者的 LaravelShift 账号（email = victim@x.com）
+
+    Note over A,GL: —— 攻击开始：攻击者唯一需要知道的就是 victim@x.com ——
+
+    A->>GL: ① 用 victim@x.com 注册 GitLab 账号，绝不点确认邮件
+    GL-->>A: 账号建立 · 邮箱【未验证】· 会话已登录
+
+    A->>RP: ② 点击「Sign in with GitLab」
+    RP-->>A: 302 到 gitlab.com/oauth/authorize，并下发 state
+    A->>GL: ③ GET /oauth/authorize
+    GL-->>A: ❌ 渲染错误页「请先验证邮箱地址再登录」
+    Note over A,GL: 界面拦住了 —— 但守卫只覆盖 new 这一步
+
+    A->>GL: ④ 改写为 POST /oauth/authorize（带自己的 CSRF token 与 state）
+    Note over A,GL: ★ 这次落进 create 分支，无人校验邮箱
+
+    GL-->>A: 302 到 LaravelShift 回调，携带 code
+
+    A->>RP: ⑤ 带 code 访问该回调
+    RP->>GL: 用 code 换 access_token，再拉取用户信息
+    GL-->>RP: email = victim@x.com
+    RP-->>A: ⚠ 按 email 归并 → 把攻击者登进【受害者的账号】
+
+    Note over V,RP: 受害者侧：无邮件、无通知、密码没变<br/>他的账号只是多了一个他不知道的登录方式
+```
+
+**终态**：攻击者拿到了受害者 LaravelShift 账号的完整会话。而受害者那边**什么都没发生**——没收到邮件，密码没被改，登录记录里也看不出异常。攻击者同样不会去改密码（那会立刻暴露），他要的是长期静默的访问权。
+
+### 2.4.6 影响为什么能扩散到整条信任链
+
+研究者自己在报告里给出了横向扩展的方向：
+
+> It should also be possible to use this technique to get into internal company using pages that just look for `@domain.com` in the email before allowing them access.
+>
+> 译：**同样的手法也应该可以用来进入企业的内部页面——那些只看邮箱里有没有 `@域名.com` 就放行的页面。**
+
+这句话点出了这类缺陷的真实半径：
+
+```mermaid
+graph TD
+    B["GitLab 的 :create 分支<br/>缺一道邮箱校验"] --> R1["所有信任 GitLab 的第三方站点<br/>（按邮箱归并账号）"]
+    B --> R2["内部系统 / 管理后台<br/>（按邮箱域名后缀放行）"]
+    B --> R3["任何把 IdP 返回的 email<br/>当作已验证事实的下游"]
+    R1 --> I["一条 IdP 侧绕过 = 一大片下游同时失守"]
+    R2 --> I
+    R3 --> I
+```
+
+**RP 侧想自救也不容易**：它必须拿到"这个邮箱验证过没有"这个断言才行。GitLab 的 OIDC 文档确实提供了这个断言——`email_verified`（boolean，**ID Token 与 userinfo 端点都会返回**，已核实）。但报告没有说明 LaravelShift 走的是 OIDC 还是普通的 OAuth2 + OmniAuth 用户信息接口，因此**"接入方本可自行校验 email_verified"属于本仓库的推断**，实际以接入方的实现为准。真正无争议的结论是研究者那句：接入方**默认**了 GitLab 会替它把好这道关。
+
+### 2.4.7 影响与定性
+
+| 指标 | 值 | 说明 |
+|---|---|---|
+| 平台严重性 | **High** | 由报告者评定（`severity.author_type: User`） |
+| 赏金 | **$3,000** | |
+| 攻击者所需 | **仅受害者的邮箱地址** | 与论文的威胁模型完全一致 |
+| 用户交互 | **None** | 受害者全程什么都不用做，甚至不需要知道 GitLab 存在 |
+| 影响范围 | **Scope 已越出 GitLab 本身** | 危害落在第三方站点上 |
+
+**注意与 2.1 的定价差异**：2.1 那条 Shopify 同类缺陷只拿到 $1,600 / Medium，因为它的利用需要一个"受害者不作为"的前提。而这条**不需要任何人配合**——攻击者自己就能把整条链跑完，所以它换来的是 High 与 $3,000。**同样是"服务端漏了一道校验"，赏金差在两倍上下，差别就在"要不要等别人"。**（更大的一跳见 2.2：完全无交互的竞态拿到 $15,250。）
+
+### 2.4.8 修复：把 `only: [:new]` 删掉
+
+这条报告的修复时间线**可以精确到天**，且全部可在 GitLab 公开仓库核对：
+
+| 时间 | 事件 |
+|---|---|
+| 2020-05-22 | GitLab 先修了 GET 那一侧：commit [`bc42ef72`](https://gitlab.com/gitlab-org/gitlab/-/commit/bc42ef7295101d1d8bdd2c47a0174c6e6ce9fec4) 引入 `verify_confirmed_email!`——**但写成了 `only: [:new]`** |
+| 2020-07-13 | cache-money 提交 #922456 |
+| 2020-07-14 | **报告次日**，修复代码即编写完成 |
+| 2020-07-21 | commit [`ea0de5fb`](https://gitlab.com/gitlab-org/gitlab/-/commit/ea0de5fb04d6e8f94833e247de4973fcc2c0dd20) 合并 |
+| 2020-09-08 | GitLab 同意公开 |
+| 2020-10-01 | 报告披露 |
+
+**修复 diff —— 只有一行：**
+
+```diff
+- before_action :verify_confirmed_email!, only: [:new]
++ before_action :verify_confirmed_email!
+```
+
+**修复 commit 的原话**：
+
+> Similar to the recent change to require email confirmation/verification for the OAuth Authorize GET (`:new`) endpoint, require the same for the OAuth Authorize POST (`:create`) endpoint. **This will prevent forcing a POST request to authenticate to an external service with an unconfirmed email address.**
+>
+> 译：与此前要求 OAuth 授权 **GET（`:new`）**端点必须确认邮箱的改动类似，现在对 OAuth 授权 **POST（`:create`）**端点施加同样要求。**这将阻止"强行构造 POST 请求、用一个未验证的邮箱去登录外部服务"。**
+
+校验函数本身（今天仍在 GitLab master 上）：
+
+```ruby
+def verify_confirmed_email!
+  return if current_user&.confirmed?
+
+  pre_auth.error = :unconfirmed_email
+  render "doorkeeper/authorizations/error"
+end
+```
+
+**这条修复最值得记住的一点**：它不是"新增了一道校验"，而是**"把已有的一道校验从 UI 路径补到 API 路径上"**。`only: [:new]` 这种写法本身就是漏洞温床——**只要守卫是按"页面"而不是按"动作"划定的，被漏掉的那个动作就是漏洞**。这与 2.1 的"界面拦了、服务端没拦"是同一件事的两种写法；把它当作一条审计规则：
+
+> 🔍 **审计口诀**：看到一个 `before_action ... only: [...]` / `if (页面) { 校验 }`，先把**同一个 URL 的其它 HTTP 方法**列出来，逐个打一遍。
+
+### 2.4.9 与"预劫持"的关系：预注册可以发生在**信任链的上游**
+
+| | 2.1 / 2.2 | **2.4（本节）** |
+|---|---|---|
+| 攻击者在哪里抢注邮箱 | **目标站自己**的账号 | **上游 IdP**（GitLab）的账号 |
+| 目标站账号归谁 | 攻击者预建的（等受害者认领） | **本来就是受害者的** |
+| 受害者的角色 | 需要"入场"（认领 / 被合并） | **完全不出场**，甚至不知道 IdP 存在 |
+| 攻破的环节 | 目标站的注册 / 邮箱验证 | **IdP 的 OAuth 授权端点** |
+
+```mermaid
+graph TB
+    subgraph S1["2.1 / 2.2 —— 在【目标站】预注册"]
+        A1["攻击者"] -->|"用 victim@x.com 抢注"| T1["目标站账号<br/>（等受害者日后认领）"]
+    end
+    subgraph S2["2.4 —— 在【上游 IdP】预注册"]
+        A2["攻击者"] -->|"用 victim@x.com 抢注"| I2["GitLab 账号<br/>（邮箱未验证）"]
+        I2 -->|"OAuth 断言该邮箱可信"| T2["目标站账号<br/>（本来就是受害者的）"]
+    end
+```
+
+**与论文手法⑤的关系要分清**：论文的 **⑤ Non-Verifying Identity Provider** 指的是"IdP **本身就不验证**邮箱，目标站却把它的断言当真"。本条**更进一层**——GitLab 是一个**正常会验证邮箱**的 IdP，攻击者绕过的是它**自己那道校验的执行路径**。对目标站来说结果一样（收到一个不该信的 email），但根因在 IdP 的实现缺陷，而非其策略缺失。
+
+**所以它的定位是**："邮箱验证 / 解析缺陷"这一**使能器**类别（见 [0x05](#0x05-使能器--邮箱验证--解析缺陷)）中最具杠杆效应的一种——**攻破一个 IdP，等于同时攻破所有信任它的 RP**。
 
 ## 2.5 Rockstar Games #1235008 — 通过关联第三方账号接管
 
@@ -723,7 +968,7 @@ Shopify（Peter Yaworski）的总结（译）：
 |---|------|------|------|------|
 | 1 | [1018489](https://hackerone.com/reports/1018489) | Shopify | $1,600 | **场景 A** — 未验证邮箱 + 外部登录 |
 | 2 | [235139](https://hackerone.com/reports/235139) | Zendesk | — | **场景 A** — Twitter SSO 未验证注册 |
-| 3 | [922456](https://hackerone.com/reports/922456) | GitLab | $3,000 | **场景 A** — OAuth 绕过邮箱验证 |
+| 3 | [922456](https://hackerone.com/reports/922456) | GitLab | $3,000 | **场景 A / 精读** — OAuth 授权绕过邮箱验证（详见 2.4） |
 | 4 | [1235008](https://hackerone.com/reports/1235008) | Rockstar Games | — | **场景 A** — 关联第三方账号 |
 | 5 | [1074047](https://hackerone.com/reports/1074047) | Bumble | — | **场景 A** — 标题即 "Pre account takeover" |
 | 6 | [3324823](https://hackerone.com/reports/3324823) | U.S. DoD | — | **场景 B** — 未验证邮箱变更 + 会话 |
@@ -754,3 +999,10 @@ Shopify（Peter Yaworski）的总结（译）：
 - [HackerOne Hacktivity — 已披露报告检索](https://hackerone.com/hacktivity)
 - [USENIX Security 2022 — Pre-hijacked accounts](https://www.usenix.org/conference/usenixsecurity22/presentation/sudhodanan)
 - [挖洞经验｜邮件验证劫持 Shopify 商店账户测试（腾讯云社区转载）](https://cloud.tencent.com/developer/article/2274336)
+
+**2.4（GitLab #922456）的源码级出处** —— 均为 `gitlab-org/gitlab` 公开仓库：
+
+- [commit `bc42ef72` — Require confirmed email address for GitLab OAuth authentication](https://gitlab.com/gitlab-org/gitlab/-/commit/bc42ef7295101d1d8bdd2c47a0174c6e6ce9fec4)（2020-05-22，引入校验，但写成 `only: [:new]`）
+- [commit `ea0de5fb` — Verify confirmed email for OAuth Authorize POST endpoint](https://gitlab.com/gitlab-org/gitlab/-/commit/ea0de5fb04d6e8f94833e247de4973fcc2c0dd20)（2020-07-14 编写 / 07-21 合并，**本报告的修复**）
+- [当前 `app/controllers/oauth/authorizations_controller.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/controllers/oauth/authorizations_controller.rb)（`verify_confirmed_email!` 至今在位）
+- [GitLab 文档 — GitLab as OpenID Connect identity provider（`email_verified` 断言清单）](https://docs.gitlab.com/integration/openid_connect_provider/)
