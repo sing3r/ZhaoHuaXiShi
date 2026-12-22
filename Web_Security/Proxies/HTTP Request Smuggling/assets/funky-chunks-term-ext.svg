@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="580" viewBox="0 0 1240 580" role="img" aria-labelledby="svg-title">
+<title id="svg-title">TERM.EXT：前端代理按 TERM 切分，后端服务器按 EXT 切分</title>
+<rect width="1240" height="580" fill="#ffffff"/>
+<text x="24" y="34" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="18" font-weight="bold" fill="#111827">TERM.EXT：前端代理按 TERM 切分，后端服务器按 EXT 切分</text>
+<rect x="20" y="50" width="590" height="458" rx="6" fill="#fbfcfe" stroke="#b6c0cc" stroke-width="1.2"/>
+<rect x="20" y="50" width="590" height="34" rx="6" fill="#e9eef5" stroke="#b6c0cc" stroke-width="1.2"/>
+<rect x="21" y="68" width="588" height="16" fill="#e9eef5"/>
+<text x="36" y="73" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="14" font-weight="bold" fill="#1f2937">前端代理视角（TERM）</text>
+<text x="38" y="108" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">GET /one HTTP/1.1\r\n</text>
+<text x="38" y="131" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Host: localhost\r\n</text>
+<text x="38" y="154" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Transfer-Encoding: chunked\r\n</text>
+<text x="38" y="177" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="30" y="185" width="570" height="21" rx="3" fill="#ffc6bf"/>
+<text x="38" y="200" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">2;\n</text>
+<text x="594" y="200" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">chunk header</text>
+<rect x="30" y="208" width="570" height="21" rx="3" fill="#ffc6bf"/>
+<text x="38" y="223" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">xx\r\n</text>
+<text x="594" y="223" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">chunk body</text>
+<rect x="30" y="231" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="38" y="246" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">45\r\n</text>
+<text x="594" y="246" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">chunk header</text>
+<rect x="30" y="254" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="38" y="269" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">0\r\n</text>
+<text x="594" y="269" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">chunk body</text>
+<rect x="30" y="277" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="38" y="292" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="30" y="300" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="38" y="315" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">GET /two HTTP/1.1\r\n</text>
+<rect x="30" y="323" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="38" y="338" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Host: localhost\r\n</text>
+<rect x="30" y="346" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="38" y="361" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Transfer-Encoding: chunked\r\n</text>
+<rect x="30" y="369" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="38" y="384" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="30" y="392" width="570" height="21" rx="3" fill="#ffeabf"/>
+<text x="38" y="407" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">0\r\n</text>
+<text x="594" y="407" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">last chunk</text>
+<rect x="30" y="415" width="570" height="21" rx="3" fill="#ffeabf"/>
+<text x="38" y="430" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="630" y="50" width="590" height="458" rx="6" fill="#fbfcfe" stroke="#b6c0cc" stroke-width="1.2"/>
+<rect x="630" y="50" width="590" height="34" rx="6" fill="#e9eef5" stroke="#b6c0cc" stroke-width="1.2"/>
+<rect x="631" y="68" width="588" height="16" fill="#e9eef5"/>
+<text x="646" y="73" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="14" font-weight="bold" fill="#1f2937">后端服务器视角（EXT）</text>
+<text x="648" y="108" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">GET /one HTTP/1.1\r\n</text>
+<text x="648" y="131" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Host: localhost\r\n</text>
+<text x="648" y="154" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Transfer-Encoding: chunked\r\n</text>
+<text x="648" y="177" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="640" y="185" width="570" height="21" rx="3" fill="#ffc6bf"/>
+<text x="648" y="200" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">2;\nxx\r\n</text>
+<text x="1204" y="200" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">chunk header</text>
+<rect x="640" y="208" width="570" height="21" rx="3" fill="#ffc6bf"/>
+<text x="648" y="223" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">45\r\n</text>
+<text x="1204" y="223" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">chunk body</text>
+<rect x="640" y="231" width="570" height="21" rx="3" fill="#ffeabf"/>
+<text x="648" y="246" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">0\r\n</text>
+<text x="1204" y="246" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">last chunk</text>
+<rect x="640" y="254" width="570" height="21" rx="3" fill="#ffeabf"/>
+<text x="648" y="269" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="640" y="277" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="648" y="292" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">GET /two HTTP/1.1\r\n</text>
+<text x="1204" y="292" text-anchor="end" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="10.5" fill="#6b7280">请求 #2</text>
+<rect x="640" y="300" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="648" y="315" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Host: localhost\r\n</text>
+<rect x="640" y="323" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="648" y="338" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">Transfer-Encoding: chunked\r\n</text>
+<rect x="640" y="346" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="648" y="361" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="640" y="369" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="648" y="384" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">0\r\n</text>
+<rect x="640" y="392" width="570" height="21" rx="3" fill="#bfd3ff"/>
+<text x="648" y="407" font-family="'DejaVu Sans Mono','Consolas','Menlo',monospace" font-size="13.5" fill="#111827" xml:space="preserve">\r\n</text>
+<rect x="24" y="536" width="14" height="14" rx="2" fill="#ffc6bf" stroke="#9aa3ad"/>
+<text x="46" y="548" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="13" fill="#374151">chunk 1</text>
+<rect x="120" y="536" width="14" height="14" rx="2" fill="#bfd3ff" stroke="#9aa3ad"/>
+<text x="142" y="548" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="13" fill="#374151">chunk 2 / 被隐藏的 GET /two</text>
+<rect x="400" y="536" width="14" height="14" rx="2" fill="#ffeabf" stroke="#9aa3ad"/>
+<text x="422" y="548" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','PingFang SC',sans-serif" font-size="13" fill="#374151">last chunk</text>
+</svg>
