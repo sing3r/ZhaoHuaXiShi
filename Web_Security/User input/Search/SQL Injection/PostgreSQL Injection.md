@@ -20,7 +20,7 @@ tools:
 
 # PostgreSQL Injection — 专项技术与提权
 
-> 关联文档：[SQL Injection 总览](../README.md) · [PostgreSQL RCE](../PostgreSQL%20RCE.md) · [MySQL Injection](../MySQL%20Injection.md) · [MSSQL Injection](../MSSQL%20Injection.md)
+> 关联文档：[SQL Injection 总览](README.md) · [PostgreSQL RCE](PostgreSQL%20RCE.md) · [MySQL Injection](MySQL%20Injection.md) · [MSSQL Injection](MSSQL%20Injection.md)
 
 ---
 

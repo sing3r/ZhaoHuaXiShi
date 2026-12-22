@@ -19,7 +19,7 @@ tools:
 
 # MSSQL Injection — 专项技术与 SSRF
 
-> 关联文档：[SQL Injection 总览](../README.md) · [MySQL Injection](../MySQL%20Injection.md) · [Oracle Injection](../Oracle%20Injection.md) · [PostgreSQL Injection](../PostgreSQL%20Injection.md)
+> 关联文档：[SQL Injection 总览](README.md) · [MySQL Injection](MySQL%20Injection.md) · [Oracle Injection](Oracle%20Injection.md) · [PostgreSQL Injection](PostgreSQL%20Injection.md)
 
 ---
 

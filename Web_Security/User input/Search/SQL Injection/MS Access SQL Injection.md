@@ -17,7 +17,7 @@ tools:
 
 # MS Access SQL Injection — Jet/ACE 引擎注入
 
-> 关联文档：[SQL Injection 总览](../README.md) · [MSSQL Injection](../MSSQL%20Injection.md) · [MySQL Injection](../MySQL%20Injection.md)
+> 关联文档：[SQL Injection 总览](README.md) · [MSSQL Injection](MSSQL%20Injection.md) · [MySQL Injection](MySQL%20Injection.md)
 
 ---
 

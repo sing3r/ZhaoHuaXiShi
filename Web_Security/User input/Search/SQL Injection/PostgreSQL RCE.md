@@ -18,7 +18,7 @@ tools:
 
 # PostgreSQL RCE — 扩展与语言执行
 
-> 关联文档：[PostgreSQL Injection](../PostgreSQL%20Injection.md) · [SQL Injection 总览](../README.md)
+> 关联文档：[PostgreSQL Injection](PostgreSQL%20Injection.md) · [SQL Injection 总览](README.md)
 
 ---
 

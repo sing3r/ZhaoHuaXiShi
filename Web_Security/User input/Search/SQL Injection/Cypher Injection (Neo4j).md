@@ -15,7 +15,7 @@ tools:
 
 # Cypher Injection (Neo4j)
 
-> 关联文档：[SQL Injection 总览](../README.md) · [NoSQL Injection](../../NoSQL%20Injection/README.md) · [ORM Injection](../../ORM%20Injection/README.md)
+> 关联文档：[SQL Injection 总览](README.md) · [NoSQL Injection](../NoSQL%20Injection/README.md) · [ORM Injection](../ORM%20Injection/README.md)
 
 ---
 

@@ -27,7 +27,7 @@ tools:
 
 # Registration Vulnerabilities — 注册与账户接管漏洞全矩阵
 
-> 关联文档：[Password Reset](../../Reset Password/) · [OAuth Takeover](../../../External Identity Management/OAuth/) · [2FA Bypass](../../2FA-OTP Bypass/) · [Race Condition](../Race Condition/) · [SQL Injection](../../../Search/SQL Injection/) · [JWT Hacking](../../../Structured objects/JWT/) · [Email Injections](../../../Structured objects/Email Injections/) · [Phone Injections](../../../Structured objects/Phone Injections/) · [CAPTCHA Bypass](../../Captcha Bypass/) · [Rate Limit Bypass](../../Rate Limit Bypass/)
+> 关联文档：[Password Reset](../../Reset Password/) · [OAuth Takeover](../../../External Identity Management/OAuth/) · [2FA Bypass](../../2FA-OTP Bypass/) · [Race Condition](../Race Condition/) · [SQL Injection](../../Search/SQL%20Injection/) · [JWT Hacking](../../../Structured objects/JWT/) · [Email Injections](../../../Structured objects/Email Injections/) · [Phone Injections](../../../Structured objects/Phone Injections/) · [CAPTCHA Bypass](../../Captcha Bypass/) · [Rate Limit Bypass](../../Rate Limit Bypass/)
 
 ---
 

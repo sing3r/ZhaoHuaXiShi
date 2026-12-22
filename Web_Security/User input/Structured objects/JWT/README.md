@@ -23,7 +23,7 @@ tools:
 
 # JWT Vulnerabilities — JSON Web Token 攻击全矩阵
 
-> 关联文档：[OAuth Account Takeover](../../../External Identity Management/OAuth/README.md) · [Cookie Hacking](../../HTTP Headers/Cookies Hacking/README.md) · [SQL Injection](../../../User input/Structured objects/SQL Injection/README.md) · [SSRF](../../Reflected Values/SSRF/README.md) · [Brute Force](../../../../../) — 待创建
+> 关联文档：[OAuth Account Takeover](../../../External Identity Management/OAuth/README.md) · [Cookie Hacking](../../HTTP Headers/Cookies Hacking/README.md) · [SQL Injection](../../Search/SQL%20Injection/README.md) · [SSRF](../../Reflected Values/SSRF/README.md) · [Brute Force](../../../../../) — 待创建
 
 ---
 

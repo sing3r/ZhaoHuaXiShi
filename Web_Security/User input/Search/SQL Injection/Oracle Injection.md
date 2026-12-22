@@ -19,7 +19,7 @@ tools:
 
 # Oracle Injection — SSRF 与网络利用
 
-> 关联文档：[SQL Injection 总览](../README.md) · [MSSQL Injection](../MSSQL%20Injection.md) · [MySQL Injection](../MySQL%20Injection.md) · [PostgreSQL Injection](../PostgreSQL%20Injection.md)
+> 关联文档：[SQL Injection 总览](README.md) · [MSSQL Injection](MSSQL%20Injection.md) · [MySQL Injection](MySQL%20Injection.md) · [PostgreSQL Injection](PostgreSQL%20Injection.md)
 
 ---
 

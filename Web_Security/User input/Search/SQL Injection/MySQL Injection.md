@@ -18,7 +18,7 @@ tools:
 
 # MySQL Injection — 专项技术与绕过
 
-> 关联文档：[SQL Injection 总览](../README.md) · [MSSQL Injection](../MSSQL%20Injection.md) · [Oracle Injection](../Oracle%20Injection.md) · [PostgreSQL Injection](../PostgreSQL%20Injection.md) · [sqlmap 使用指南](../sqlmap%20%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md)
+> 关联文档：[SQL Injection 总览](README.md) · [MSSQL Injection](MSSQL%20Injection.md) · [Oracle Injection](Oracle%20Injection.md) · [PostgreSQL Injection](PostgreSQL%20Injection.md) · [sqlmap 使用指南](sqlmap%20%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md)
 
 ---
 
